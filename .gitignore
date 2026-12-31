@@ -1,4 +1,3 @@
 .cache/
 buildroot/
 output/
-appimage/*.AppImage*

@@ -1,23 +1,24 @@
 EGLANTINE_VERSION = 1.3.0
-# No download: build.sh already fetched the AppImage.
+# No download: build.sh already fetched the tarball.
 EGLANTINE_SOURCE =
 EGLANTINE_LICENSE = GPL-3.0-or-later
-EGLANTINE_APPIMAGE = $(BR2_EXTERNAL_EGLANTINEOS_PATH)/appimage/eglantine_v1_3_0_linux-x86_64-pgo.AppImage
-EGLANTINE_SHA256 = cbf2396ae97019e4a6e1e4891b3e412c5d6d10d45694edabd11b53b2feeea404
+EGLANTINE_TARBALL = $(BR2_EXTERNAL_EGLANTINEOS_PATH)/.cache/eglantine_v1.3.0_linux-x86_64-pgo.tar.gz
+EGLANTINE_SHA256 = 2e302b42cee4d1e0737c5ec80fa5167d583856fbb7f8b01e16c4a10f16c508a0
 
-# Unpacked at build time: no FUSE needed and faster startup.
 define EGLANTINE_BUILD_CMDS
-	echo "$(EGLANTINE_SHA256)  $(EGLANTINE_APPIMAGE)" | sha256sum -c -
-	cp $(EGLANTINE_APPIMAGE) $(@D)/app.AppImage
-	chmod +x $(@D)/app.AppImage
-	cd $(@D) && ./app.AppImage --appimage-extract >/dev/null
+	echo "$(EGLANTINE_SHA256)  $(EGLANTINE_TARBALL)" | sha256sum -c -
+	tar -xzf $(EGLANTINE_TARBALL) -C $(@D)
 endef
 
+# The tarball is flat: two programs, a library and a udev rule.
+# Qt and the other libraries come from Buildroot (see the defconfig).
 define EGLANTINE_INSTALL_TARGET_CMDS
 	rm -rf $(TARGET_DIR)/opt/eglantine
-	mkdir -p $(TARGET_DIR)/opt
-	cp -a $(@D)/squashfs-root $(TARGET_DIR)/opt/eglantine
-	chmod -R a+rX $(TARGET_DIR)/opt/eglantine
+	$(INSTALL) -D -m 0755 $(@D)/eglantine $(TARGET_DIR)/opt/eglantine/eglantine
+	$(INSTALL) -D -m 0755 $(@D)/eden-cli $(TARGET_DIR)/opt/eglantine/eden-cli
+	$(INSTALL) -D -m 0755 $(@D)/librenhdrum.so $(TARGET_DIR)/opt/eglantine/librenhdrum.so
+	$(INSTALL) -D -m 0644 $(@D)/72-eglantine-input.rules \
+		$(TARGET_DIR)/usr/lib/udev/rules.d/72-eglantine-input.rules
 endef
 
 $(eval $(generic-package))

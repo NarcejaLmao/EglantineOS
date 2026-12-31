@@ -14,11 +14,11 @@ Everything it downloads or ships keeps its own license.
 | Mesa | MIT and others | https://mesa3d.org |
 | Weston, PipeWire, WirePlumber | MIT | https://freedesktop.org |
 | NetworkManager | GPL-2.0-or-later / LGPL-2.1-or-later | https://networkmanager.dev |
-| Qt 6 (inside the AppImage) | LGPL-3.0 / GPL | https://code.qt.io |
+| Qt 6 (built by Buildroot) | LGPL-3.0 / GPL | https://code.qt.io |
 
 This table covers the main parts only. `./build.sh legal-info` writes the full
 list, license texts and sources to `output/legal-info/`. It does not cover the
-libraries bundled inside the AppImage.
+libraries shipped in the image.
 
 **Firmware is not FOSS.** AMD, Realtek, Qualcomm and Cirrus firmware from
 linux-firmware is redistributable under vendor terms.
