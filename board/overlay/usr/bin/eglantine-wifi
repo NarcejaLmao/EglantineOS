@@ -1,0 +1,7 @@
+#!/bin/sh
+# /data/wifi.txt: line 1 = network name, line 2 = password
+[ -f /data/wifi.txt ] || exit 0
+ssid=$(sed -n '1s/\r$//p' /data/wifi.txt)
+pass=$(sed -n '2s/\r$//p' /data/wifi.txt)
+nm-online -q -t 15 && exit 0
+nmcli device wifi connect "$ssid" password "$pass"

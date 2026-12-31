@@ -1,0 +1,11 @@
+[Unit]
+Description=Join Wi-Fi from /data/wifi.txt
+Requires=eglantine-data.service
+After=eglantine-data.service NetworkManager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/eglantine-wifi
+
+[Install]
+WantedBy=multi-user.target

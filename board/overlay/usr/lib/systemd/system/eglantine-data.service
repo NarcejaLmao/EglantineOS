@@ -1,0 +1,7 @@
+[Unit]
+Description=EglantineOS data partition
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/eglantine-data

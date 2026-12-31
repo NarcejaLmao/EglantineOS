@@ -1,0 +1,6 @@
+#!/bin/sh
+export QT_QPA_PLATFORM=xcb
+export LD_LIBRARY_PATH=/opt/eglantine/usr/lib
+pipewire & sleep 1
+wireplumber & pipewire-pulse &
+exec /opt/eglantine/AppRun -f

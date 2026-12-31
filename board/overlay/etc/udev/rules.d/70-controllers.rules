@@ -1,0 +1,3 @@
+# Let the emulator read controllers (Steam Deck, motion, rumble)
+KERNEL=="hidraw*", GROUP="input", MODE="0660"
+KERNEL=="uinput", GROUP="input", MODE="0660"

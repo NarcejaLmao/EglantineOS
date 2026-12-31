@@ -1,0 +1,18 @@
+#!/bin/sh
+# Create (first boot only) and mount the data partition on the boot disk.
+set -e
+udevadm settle
+root=$(readlink -f /dev/disk/by-partuuid/6b1c2f7e-3d54-4a8e-9a61-e91a47170001)
+disk=/dev/$(lsblk -no PKNAME "$root")
+case "$disk" in *[0-9]) part=${disk}p3 ;; *) part=${disk}3 ;; esac
+
+if [ ! -b "$part" ]; then
+	sgdisk -e "$disk"
+	sgdisk -n 3:0:0 -t 3:0700 -c 3:EGLDATA "$disk"
+	partx -a -n 3 "$disk"
+	udevadm settle
+fi
+# Never format a partition that already holds a filesystem.
+[ -n "$(blkid -p -o value -s TYPE "$part")" ] || mkfs.exfat -L EGLDATA "$part"
+mountpoint -q /data || mount -o uid=1000,gid=1000,umask=022 "$part" /data
+mkdir -p /data/home

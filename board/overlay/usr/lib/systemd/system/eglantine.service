@@ -1,0 +1,25 @@
+[Unit]
+Description=Eglantine kiosk session
+StartLimitIntervalSec=0
+Requires=eglantine-data.service seatd.service
+After=eglantine-data.service seatd.service systemd-user-sessions.service
+Conflicts=getty@tty1.service
+After=getty@tty1.service
+
+[Service]
+User=eglantine
+SupplementaryGroups=video audio input seat render
+RuntimeDirectory=eglantine
+RuntimeDirectoryMode=0700
+Environment=HOME=/data/home XDG_RUNTIME_DIR=/run/eglantine LIBSEAT_BACKEND=seatd
+WorkingDirectory=/data/home
+TTYPath=/dev/tty1
+StandardInput=tty
+StandardOutput=journal
+StandardError=journal
+ExecStart=/usr/bin/dbus-run-session -- /usr/bin/weston --log=/data/home/weston.log
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
