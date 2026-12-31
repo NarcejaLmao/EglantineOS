@@ -38,7 +38,7 @@ jobs:
 
       - name: Build
         timeout-minutes: 320   # leaves time to save the cache
-        run: ./build.sh
+        run: sh ./build.sh
 
       - name: Save cache (also after a failure)
         if: always()
