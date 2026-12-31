@@ -1,4 +1,6 @@
 EGLANTINE_VERSION = 1.3.0
+# No download: build.sh already fetched the AppImage.
+EGLANTINE_SOURCE =
 EGLANTINE_LICENSE = GPL-3.0-or-later
 EGLANTINE_APPIMAGE = $(BR2_EXTERNAL_EGLANTINEOS_PATH)/appimage/eglantine_v1_3_0_linux-x86_64-pgo.AppImage
 EGLANTINE_SHA256 = cbf2396ae97019e4a6e1e4891b3e412c5d6d10d45694edabd11b53b2feeea404
