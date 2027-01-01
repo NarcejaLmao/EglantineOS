@@ -20,3 +20,9 @@ for lib in $(find "$TARGET_DIR/opt/eglantine" -type f -exec "$HOST_DIR/bin/x86_6
 		missing="$missing $lib"
 done
 [ -z "$missing" ] || { echo "Missing libraries:$missing" >&2; exit 1; }
+
+# A liblua that is not linked to libm crashes Weston and WirePlumber at boot.
+for lib in "$TARGET_DIR"/usr/lib/liblua.so.*; do
+	"$HOST_DIR/bin/x86_64-linux-readelf" -d "$lib" | grep -q 'NEEDED.*libm\.so' ||
+		{ echo "$lib is not linked to libm; run: make -C output lua-dirclean all" >&2; exit 1; }
+done
