@@ -18,8 +18,9 @@ StandardInput=tty
 StandardOutput=journal
 StandardError=journal
 ExecStart=/usr/bin/dbus-run-session -- /usr/bin/weston --log=/data/home/weston.log
+ExecStopPost=+-/usr/bin/eglantine-log
 Restart=always
-RestartSec=2
+RestartSec=10
 
 [Install]
 WantedBy=multi-user.target

@@ -1,0 +1,9 @@
+#!/bin/sh
+# After the session dies: save the boot log to the data partition and show the end of it.
+journalctl -b --no-pager > /data/boot.log
+sync
+{
+	printf '\nEglantine session stopped. Full log: boot.log on the EGLDATA partition.\n\n'
+	journalctl -b --no-pager -u eglantine -u seatd -n 10
+	tail -n 15 /data/home/weston.log
+} > /dev/tty1 2>&1
