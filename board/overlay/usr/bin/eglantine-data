@@ -1,10 +1,28 @@
 #!/bin/sh
 # Create (first boot only) and mount the data partition on the boot disk.
 set -e
-udevadm settle
-root=$(readlink -f /dev/disk/by-partuuid/6b1c2f7e-3d54-4a8e-9a61-e91a47170001)
+
+rootdev=/dev/disk/by-partuuid/6b1c2f7e-3d54-4a8e-9a61-e91a47170001
+udevadm wait --timeout=30 "$rootdev"
+root=$(readlink -f "$rootdev")
 disk=/dev/$(lsblk -no PKNAME "$root")
-case "$disk" in *[0-9]) part=${disk}p3 ;; *) part=${disk}3 ;; esac
+case "$disk" in *[0-9]) p=${disk}p ;; *) p=$disk ;; esac
+part=${p}3
+
+# On failure, leave the reason on the boot partition, which a PC can read.
+report() {
+	[ "$1" = 0 ] && return
+	mkdir -p /run/bootpart
+	mount "${p}1" /run/bootpart || return
+	{
+		blkid
+		journalctl -b --no-pager -u eglantine-data
+		dmesg | grep -iE "exfat|mmc|sd[a-z]|nvme" | tail -n 40
+	} > /run/bootpart/data-error.log 2>&1
+	umount /run/bootpart
+	echo "Data partition failed. See data-error.log on the boot partition."
+}
+trap 'report $?' EXIT
 
 if [ ! -b "$part" ]; then
 	sgdisk -e "$disk"
@@ -14,5 +32,11 @@ if [ ! -b "$part" ]; then
 fi
 # Never format a partition that already holds a filesystem.
 [ -n "$(blkid -p -o value -s TYPE "$part")" ] || mkfs.exfat -L EGLDATA "$part"
-mountpoint -q /data || mount -o uid=1000,gid=1000,umask=022 "$part" /data
+
+mount_data() { mount -t exfat -o uid=1000,gid=1000,umask=022 "$part" /data; }
+if ! mountpoint -q /data && ! mount_data; then
+	echo "Mount failed, checking the filesystem"
+	fsck.exfat -y "$part" || true
+	mount_data
+fi
 mkdir -p /data/home

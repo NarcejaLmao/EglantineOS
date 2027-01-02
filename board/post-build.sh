@@ -28,11 +28,11 @@ for u in pipewire.service pipewire.socket pipewire-manager.socket pipewire-pulse
 done
 
 # Fail the build on symbols the app needs that the image's libraries lack
-# (such as Qt built without a feature). The target loader only resolves them.
+# (such as Qt built without a feature) or libraries linked without a dependency. The target loader only resolves them.
 libs="$TARGET_DIR/lib:$TARGET_DIR/usr/lib:$TARGET_DIR/opt/eglantine"
-for bin in eglantine eden-cli; do
+for bin in opt/eglantine/eglantine opt/eglantine/eden-cli usr/bin/weston; do
 	bad=$(LD_TRACE_LOADED_OBJECTS=1 LD_WARN=1 LD_BIND_NOW=1 \
 		"$TARGET_DIR/lib64/ld-linux-x86-64.so.2" --library-path "$libs" \
-		"$TARGET_DIR/opt/eglantine/$bin" 2>&1 | grep -E "undefined symbol|not found" || true)
+		"$TARGET_DIR/$bin" 2>&1 | grep -E "undefined symbol|not found|Relink .*IFUNC" || true)
 	[ -z "$bad" ] || { echo "$bin cannot start:" >&2; echo "$bad" >&2; exit 1; }
 done

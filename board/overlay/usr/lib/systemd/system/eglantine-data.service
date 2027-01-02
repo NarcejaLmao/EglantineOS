@@ -5,3 +5,5 @@ Description=EglantineOS data partition
 Type=oneshot
 RemainAfterExit=yes
 ExecStart=/usr/bin/eglantine-data
+StandardOutput=journal+console
+StandardError=journal+console

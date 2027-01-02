@@ -1,0 +1,15 @@
+Link the shared Lua library against libm and libdl.
+
+Without them Weston segfaults at startup resolving an IFUNC in libm.
+
+--- a/src/Makefile
++++ b/src/Makefile
+@@ -1,7 +1,7 @@
+ 	$(RANLIB) $@
+ 
+ $(LUA_SO): $(CORE_O) $(LIB_O)
+-	$(CC) -o $@.$(PKG_VERSION) -shared -Wl,-soname="$@.$(PKG_VERSION)" $?
++	$(CC) -o $@.$(PKG_VERSION) -shared -Wl,-soname="$@.$(PKG_VERSION)" $? -lm -ldl
+ 	ln -fs $@.$(PKG_VERSION) $@
+ 
+ ifneq (dynamic,$(BUILDMODE))
