@@ -5,5 +5,5 @@ sync
 {
 	printf '\nEglantine session stopped. Full log: boot.log on the EGLDATA partition.\n\n'
 	journalctl -b --no-pager -u eglantine -u seatd -n 10
-	[ ! -f /data/home/weston.log ] || tail -n 15 /data/home/weston.log
+	tail -n 15 /data/home/weston.log
 } > /dev/tty1 2>&1

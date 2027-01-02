@@ -21,8 +21,18 @@ for lib in $(find "$TARGET_DIR/opt/eglantine" -type f -exec "$HOST_DIR/bin/x86_6
 done
 [ -z "$missing" ] || { echo "Missing libraries:$missing" >&2; exit 1; }
 
-# A liblua that is not linked to libm crashes Weston and WirePlumber at boot.
-for lib in "$TARGET_DIR"/usr/lib/liblua.so.*; do
-	"$HOST_DIR/bin/x86_64-linux-readelf" -d "$lib" | grep -q 'NEEDED.*libm\.so' ||
-		{ echo "$lib is not linked to libm; run: make -C output lua-dirclean all" >&2; exit 1; }
+# The app runs its own PipeWire. The system-wide copies would hold the sound card.
+for u in pipewire.service pipewire.socket pipewire-manager.socket pipewire-pulse.service \
+	pipewire-pulse.socket wireplumber.service; do
+	ln -sf /dev/null "$TARGET_DIR/etc/systemd/system/$u"
+done
+
+# Fail the build on symbols the app needs that the image's libraries lack
+# (such as Qt built without a feature). The target loader only resolves them.
+libs="$TARGET_DIR/lib:$TARGET_DIR/usr/lib:$TARGET_DIR/opt/eglantine"
+for bin in eglantine eden-cli; do
+	bad=$(LD_TRACE_LOADED_OBJECTS=1 LD_WARN=1 LD_BIND_NOW=1 \
+		"$TARGET_DIR/lib64/ld-linux-x86-64.so.2" --library-path "$libs" \
+		"$TARGET_DIR/opt/eglantine/$bin" 2>&1 | grep -E "undefined symbol|not found" || true)
+	[ -z "$bad" ] || { echo "$bin cannot start:" >&2; echo "$bad" >&2; exit 1; }
 done

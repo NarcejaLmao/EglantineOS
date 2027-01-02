@@ -31,9 +31,9 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: .cache
-          key: br-${{ hashFiles('configs/*', 'board/linux.fragment', 'board/patches/**') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: br-${{ hashFiles('configs/*', 'board/linux.fragment') }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
-            br-${{ hashFiles('configs/*', 'board/linux.fragment', 'board/patches/**') }}-
+            br-${{ hashFiles('configs/*', 'board/linux.fragment') }}-
             br-
 
       - name: Build
@@ -45,7 +45,7 @@ jobs:
         uses: actions/cache/save@v6
         with:
           path: .cache
-          key: br-${{ hashFiles('configs/*', 'board/linux.fragment', 'board/patches/**') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: br-${{ hashFiles('configs/*', 'board/linux.fragment') }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Compress image
         run: |
